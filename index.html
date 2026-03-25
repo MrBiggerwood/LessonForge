@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LessonForge — AI Lesson Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,800;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF6EF;
+    --ink: #1A1208;
+    --amber: #E8A020;
+    --amber-light: #FDF0D5;
+    --amber-dark: #B87A10;
+    --sage: #4A7C59;
+    --sage-light: #EAF2EC;
+    --rust: #C1440E;
+    --rust-light: #FAEAE3;
+    --slate: #4A5568;
+    --border: #DDD5C8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 10% 20%, rgba(232,160,32,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(74,124,89,0.06) 0%, transparent 50%);
+  }
+
+  header {
+    padding: 2rem 3rem;
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    background: rgba(250,246,239,0.85);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+  }
+
+  .logo span { color: var(--amber); }
+
+  .tagline {
+    font-size: 0.85rem;
+    color: var(--slate);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+
+  .intro {
+    margin-bottom: 2.5rem;
+  }
+
+  .intro h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 2.8rem;
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.03em;
+  }
+
+  .intro h1 em {
+    font-style: italic;
+    color: var(--amber-dark);
+  }
+
+  .intro p {
+    color: var(--slate);
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 560px;
+  }
+
+  .card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 12px rgba(26,18,8,0.04);
+  }
+
+  .card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--slate);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--amber);
+    border-radius: 50%;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--slate);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  select, input, textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 1rem;
+    background: var(--cream);
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    width: 100%;
+  }
+
+  select:focus, input:focus, textarea:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(232,160,32,0.12);
+    background: white;
+  }
+
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pill {
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--cream);
+    color: var(--slate);
+    user-select: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .pill:hover { border-color: var(--amber); color: var(--amber-dark); }
+
+  .pill.active {
+    background: var(--amber-light);
+    border-color: var(--amber);
+    color: var(--amber-dark);
+    font-weight: 500;
+  }
+
+  .generate-btn {
+    width: 100%;
+    padding: 1.1rem;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    border-radius: 12px;
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .generate-btn:hover {
+    background: var(--amber-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(26,18,8,0.15);
+  }
+
+  .generate-btn:active { transform: translateY(0); }
+
+  .generate-btn:disabled {
+    background: var(--border);
+    color: var(--slate);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(250,246,239,0.3);
+    border-top-color: var(--cream);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Output area */
+  #output-section { display: none; }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .output-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .output-actions {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .btn-secondary {
+    padding: 0.55rem 1.2rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--ink);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--ink);
+    background: var(--cream);
+  }
+
+  .btn-copy {
+    padding: 0.55rem 1.2rem;
+    border: 1.5px solid var(--amber);
+    border-radius: 8px;
+    background: var(--amber-light);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--amber-dark);
+  }
+
+  .btn-copy:hover { background: var(--amber); color: white; }
+
+  .lesson-output {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    line-height: 1.75;
+    font-size: 0.95rem;
+    color: var(--ink);
+    white-space: pre-wrap;
+    box-shadow: 0 2px 12px rgba(26,18,8,0.04);
+    min-height: 200px;
+  }
+
+  .lesson-output h1, .lesson-output h2, .lesson-output h3 {
+    font-family: 'Fraunces', serif;
+    margin: 1.5rem 0 0.75rem;
+    letter-spacing: -0.02em;
+  }
+
+  .lesson-output h1 { font-size: 1.6rem; color: var(--ink); }
+  .lesson-output h2 { font-size: 1.2rem; color: var(--amber-dark); border-bottom: 1px solid var(--amber-light); padding-bottom: 0.4rem; }
+  .lesson-output h3 { font-size: 1rem; color: var(--sage); }
+
+  .streaming-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: var(--amber);
+    margin-left: 2px;
+    animation: blink 0.8s step-end infinite;
+    vertical-align: text-bottom;
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .badge-sage { background: var(--sage-light); color: var(--sage); }
+  .badge-amber { background: var(--amber-light); color: var(--amber-dark); }
+  .badge-rust { background: var(--rust-light); color: var(--rust); }
+
+  .meta-bar {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .tip-box {
+    background: var(--amber-light);
+    border: 1px solid rgba(232,160,32,0.3);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    font-size: 0.85rem;
+    color: var(--amber-dark);
+    margin-top: 1rem;
+    line-height: 1.5;
+  }
+
+  .tip-box strong { font-weight: 600; }
+
+  .api-key-card {
+    background: var(--amber-light);
+    border: 1.5px solid rgba(232,160,32,0.4);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .api-key-card .card-title::before { background: var(--amber-dark); }
+
+  .api-key-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .api-key-row input {
+    flex: 1;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+  }
+
+  .api-key-row input::placeholder { font-family: 'DM Sans', sans-serif; letter-spacing: 0; }
+
+  .btn-save-key {
+    padding: 0.7rem 1.25rem;
+    background: var(--amber-dark);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+
+  .btn-save-key:hover { background: var(--ink); }
+
+  .key-status {
+    font-size: 0.8rem;
+    margin-top: 0.6rem;
+    color: var(--slate);
+  }
+
+  .key-status.saved { color: var(--sage); font-weight: 500; }
+  .key-status.missing { color: var(--rust); font-weight: 500; }
+
+  .key-help {
+    font-size: 0.8rem;
+    color: var(--amber-dark);
+    margin-top: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .key-help a { color: var(--amber-dark); font-weight: 600; }
+
+  .prompt-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(26,18,8,0.04);
+  }
+
+  .prompt-card-header {
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1.5px solid var(--border);
+  }
+
+  .prompt-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .prompt-icon { font-size: 1.5rem; line-height: 1; }
+
+  .prompt-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .prompt-badge {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .prompt-desc {
+    font-size: 0.8rem;
+    color: var(--slate);
+    line-height: 1.4;
+  }
+
+  .prompt-desc a { color: var(--slate); font-weight: 600; }
+
+  .prompt-box {
+    width: 100%;
+    min-height: 180px;
+    padding: 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--ink);
+    background: white;
+    border: none;
+    resize: vertical;
+    outline: none;
+  }
+
+  .btn-copy-prompt {
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  .btn-copy-prompt:hover { background: var(--cream); border-color: var(--ink); }
+  .btn-copy-prompt.copied { background: var(--sage-light); border-color: var(--sage); color: var(--sage); }
+
+@media (max-width: 600px) {
+    header { padding: 1.25rem 1.5rem; }
+    main { padding: 2rem 1.25rem; }
+    .intro h1 { font-size: 2rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: 1; }
+    .prompt-card-header { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Lesson<span>Forge</span></div>
+  <div class="tagline">AI-Powered Lesson Generator</div>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>Create <em>beautiful</em> lessons<br>ready to sell.</h1>
+    <p>Tell Gemini AI what you need — it'll generate complete, curriculum-aligned lesson packs you can sell on Teachers Pay Teachers, Etsy, or Twinkl.</p>
+  </div>
+
+  <!-- API Key Card (hidden in prompt mode - will be used later for direct generation) -->
+  <div class="api-key-card" style="display:none;">
+    <div class="card-title">Your OpenAI API Key</div>
+    <div class="api-key-row">
+      <input type="password" id="apiKeyInput" placeholder="Paste your OpenAI API key here (sk-…)" />
+      <button class="btn-save-key" onclick="saveKey()">Save Key</button>
+      <button class="btn-save-key" style="background:var(--sage)" onclick="testConnection()">🔌 Test</button>
+    </div>
+    <div class="key-status missing" id="keyStatus">⚠️ No API key saved — required to generate lessons</div>
+    <div class="key-help">
+      Get an API key at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a>. Each lesson costs ~$0.002 (about 0.15p) using GPT-4o mini — extremely cheap! Your key is stored only in your browser.
+    </div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="card">
+    <div class="card-title">Lesson Details</div>
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Curriculum</label>
+        <select id="curriculum">
+          <option value="UK National Curriculum">🇬🇧 UK National Curriculum</option>
+          <option value="US Common Core">🇺🇸 US Common Core</option>
+          <option value="Australian Curriculum">🇦🇺 Australian Curriculum</option>
+          <option value="General / International">🌍 General / International</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Year / Grade Group</label>
+        <select id="yearGroup">
+          <option>Year 1 (Age 5–6)</option>
+          <option>Year 2 (Age 6–7)</option>
+          <option>Year 3 (Age 7–8)</option>
+          <option selected>Year 4 (Age 8–9)</option>
+          <option>Year 5 (Age 9–10)</option>
+          <option>Year 6 (Age 10–11)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Subject</label>
+        <select id="subject">
+          <option>English / Literacy</option>
+          <option>Maths</option>
+          <option>Science</option>
+          <option>History</option>
+          <option>Geography</option>
+          <option>PSHE</option>
+          <option>Art & Design</option>
+          <option>Computing</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Lesson Duration</label>
+        <select id="duration">
+          <option>30 minutes</option>
+          <option selected>45 minutes</option>
+          <option>60 minutes</option>
+          <option>90 minutes (double)</option>
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label>Topic / Title</label>
+        <input type="text" id="topic" placeholder="e.g. The Water Cycle, Fractions, The Great Fire of London…" />
+      </div>
+
+      <div class="form-group full">
+        <label>What to include</label>
+        <div class="pill-group" id="includeOptions">
+          <div class="pill active" data-val="lesson plan">📋 Lesson Plan</div>
+          <div class="pill active" data-val="learning objectives">🎯 Learning Objectives</div>
+          <div class="pill active" data-val="worksheet with activities">📝 Worksheet</div>
+          <div class="pill" data-val="differentiated tasks (easy, medium, hard)">⚡ Differentiated Tasks</div>
+          <div class="pill" data-val="discussion questions">💬 Discussion Questions</div>
+          <div class="pill" data-val="exit ticket / quick assessment">✅ Exit Ticket</div>
+          <div class="pill" data-val="parent take-home guide">🏠 Parent Guide</div>
+          <div class="pill" data-val="extension activities for early finishers">🚀 Extension Tasks</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>Any special notes? (optional)</label>
+        <textarea id="notes" placeholder="e.g. SEN-friendly, focus on visual learners, link to prior learning about…"></textarea>
+      </div>
+
+    </div>
+
+    <button class="generate-btn" id="generateBtn" onclick="generateLesson()">
+      ✨ Generate Prompts
+    </button>
+  </div>
+
+  <!-- Output Section -->
+  <div id="output-section">
+    <div class="output-header">
+      <div class="output-title">Your Ready-to-Use Prompts</div>
+      <div class="output-actions">
+        <button class="btn-secondary" onclick="resetForm()">← New Lesson</button>
+      </div>
+    </div>
+    <div class="meta-bar" id="metaBar"></div>
+
+    <p style="color:var(--slate);font-size:0.9rem;margin-bottom:1.5rem;line-height:1.6;">
+      Each prompt below is tailored to get the best results from that specific AI. Click the link to open it, then paste the prompt in. All three are free to use right now. 👇
+    </p>
+
+    <!-- Claude Prompt -->
+    <div class="prompt-card" style="border-color:#C8A96E;">
+      <div class="prompt-card-header" style="background:#FDF6E8;">
+        <div class="prompt-card-title">
+          <span class="prompt-icon">✳️</span>
+          <div>
+            <div class="prompt-name">Claude <span class="prompt-badge" style="background:#E8A020;color:white;">Best Quality</span></div>
+            <div class="prompt-desc">Paste at <a href="https://claude.ai" target="_blank">claude.ai</a> — free tier available, exceptional at structured educational content</div>
+          </div>
+        </div>
+        <button class="btn-copy-prompt" onclick="copyPrompt('claudePrompt', this)">📋 Copy</button>
+      </div>
+      <textarea class="prompt-box" id="claudePrompt" readonly></textarea>
+    </div>
+
+    <!-- Gemini Prompt -->
+    <div class="prompt-card" style="border-color:#8AB4F8;">
+      <div class="prompt-card-header" style="background:#EEF3FE;">
+        <div class="prompt-card-title">
+          <span class="prompt-icon">♊</span>
+          <div>
+            <div class="prompt-name">Google Gemini <span class="prompt-badge" style="background:#4285F4;color:white;">Free</span></div>
+            <div class="prompt-desc">Paste at <a href="https://gemini.google.com" target="_blank">gemini.google.com</a> — no sign-up needed, good for quick drafts</div>
+          </div>
+        </div>
+        <button class="btn-copy-prompt" onclick="copyPrompt('geminiPrompt', this)">📋 Copy</button>
+      </div>
+      <textarea class="prompt-box" id="geminiPrompt" readonly></textarea>
+    </div>
+
+    <!-- ChatGPT Prompt -->
+    <div class="prompt-card" style="border-color:#74AA9C;">
+      <div class="prompt-card-header" style="background:#EDF7F5;">
+        <div class="prompt-card-title">
+          <span class="prompt-icon">🤖</span>
+          <div>
+            <div class="prompt-name">ChatGPT <span class="prompt-badge" style="background:#10A37F;color:white;">Free</span></div>
+            <div class="prompt-desc">Paste at <a href="https://chatgpt.com" target="_blank">chatgpt.com</a> — free GPT-4o mini, reliable and widely used</div>
+          </div>
+        </div>
+        <button class="btn-copy-prompt" onclick="copyPrompt('chatgptPrompt', this)">📋 Copy</button>
+      </div>
+      <textarea class="prompt-box" id="chatgptPrompt" readonly></textarea>
+    </div>
+
+    <div class="tip-box">
+      <strong>💡 How to use:</strong> Click Copy on any prompt above → open the AI link → paste it in and hit send. Once you're happy with the quality, come back and hook up an API key to generate lessons automatically inside this app.
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // API Key management
+  function saveKey() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    if (!key.startsWith('sk-')) {
+      document.getElementById('keyStatus').textContent = '❌ That doesn\'t look right — OpenAI keys start with sk-';
+      document.getElementById('keyStatus').className = 'key-status missing';
+      return;
+    }
+    localStorage.setItem('openai_api_key', key);
+    document.getElementById('apiKeyInput').value = '••••••••••••••••••••••••' + key.slice(-4);
+    document.getElementById('keyStatus').textContent = '✅ API key saved! You\'re ready to generate lessons.';
+    document.getElementById('keyStatus').className = 'key-status saved';
+  }
+
+  async function testConnection() {
+    const apiKey = localStorage.getItem('openai_api_key');
+    if (!apiKey) {
+      document.getElementById('keyStatus').textContent = '⚠️ Please save your API key first.';
+      document.getElementById('keyStatus').className = 'key-status missing';
+      return;
+    }
+    const statusEl = document.getElementById('keyStatus');
+    statusEl.textContent = '🔌 Testing connection to OpenAI…';
+    statusEl.className = 'key-status';
+    try {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          max_tokens: 5,
+          messages: [{ role: 'user', content: 'Say OK.' }]
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const reply = data.choices?.[0]?.message?.content || '(no reply)';
+        statusEl.textContent = `✅ Connected! OpenAI replied: "${reply.trim()}" — you're all set!`;
+        statusEl.className = 'key-status saved';
+      } else {
+        const err = await res.json().catch(() => ({}));
+        const msg = err?.error?.message || `HTTP ${res.status}`;
+        if (res.status === 401) {
+          statusEl.textContent = `❌ Invalid API key — please double-check and re-paste it.`;
+        } else if (res.status === 429) {
+          statusEl.textContent = `⚠️ Key works but you've hit a rate limit. Add billing at platform.openai.com to continue.`;
+        } else {
+          statusEl.textContent = `❌ Error: ${msg}`;
+        }
+        statusEl.className = 'key-status missing';
+      }
+    } catch (e) {
+      statusEl.textContent = `❌ Network error: ${e.message}`;
+      statusEl.className = 'key-status missing';
+    }
+  }
+
+  // Load saved key on startup
+  window.addEventListener('load', () => {
+    const saved = localStorage.getItem('openai_api_key');
+    if (saved) {
+      document.getElementById('apiKeyInput').value = '••••••••••••••••••••••••' + saved.slice(-4);
+      document.getElementById('keyStatus').textContent = '✅ API key loaded — ready to generate!';
+      document.getElementById('keyStatus').className = 'key-status saved';
+    }
+  });
+
+  // Pill toggle
+  document.querySelectorAll('.pill').forEach(pill => {
+    pill.addEventListener('click', () => pill.classList.toggle('active'));
+  });
+
+  function getSelectedIncludes() {
+    return [...document.querySelectorAll('.pill.active')].map(p => p.dataset.val);
+  }
+
+  async function generateLesson() {
+    const topic = document.getElementById('topic').value.trim();
+    if (!topic) {
+      document.getElementById('topic').focus();
+      document.getElementById('topic').style.borderColor = '#C1440E';
+      setTimeout(() => document.getElementById('topic').style.borderColor = '', 2000);
+      return;
+    }
+
+    const curriculum = document.getElementById('curriculum').value;
+    const yearGroup = document.getElementById('yearGroup').value;
+    const subject = document.getElementById('subject').value;
+    const duration = document.getElementById('duration').value;
+    const notes = document.getElementById('notes').value.trim();
+    const includes = getSelectedIncludes();
+
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Building your prompts…';
+
+    const includesList = includes.length > 0
+      ? includes.map(i => `- ${i}`).join('\n')
+      : '- lesson plan\n- learning objectives\n- worksheet';
+
+    const notesLine = notes ? `\nSPECIAL NOTES: ${notes}` : '';
+
+    // ── CLAUDE PROMPT ─────────────────────────────────────────────
+    // Claude excels with rich context, XML-style structure hints, and explicit role + output framing
+    const claudePrompt =
+`<role>
+You are an experienced UK primary school teacher with 15+ years in the classroom and a talent for creating polished, engaging, sellable educational resources.
+</role>
+
+<task>
+Create a complete, ready-to-sell lesson pack on the topic below. Every section should be detailed enough that a supply teacher could pick it up and deliver it confidently without any extra preparation.
+</task>
+
+<lesson_details>
+Topic: ${topic}
+Subject: ${subject}
+Year Group: ${yearGroup}
+Curriculum: ${curriculum}
+Lesson Duration: ${duration}${notesLine}
+</lesson_details>
+
+<required_sections>
+${includesList}
+</required_sections>
+
+<output_format>
+- Use clear ## headings for each main section and ### for sub-sections
+- Use age-appropriate language in all pupil-facing content
+- Make activities specific, not generic — name the tasks, give example questions, include worked examples where relevant
+- Ensure all objectives map directly to ${curriculum} expectations for ${yearGroup}
+- Write the parent guide in warm, jargon-free language a non-teacher would understand
+</output_format>
+
+Begin with a compelling title and a 2-sentence overview, then work through each section in full.`;
+
+    // ── GEMINI PROMPT ─────────────────────────────────────────────
+    // Gemini responds well to direct, conversational instructions with clear numbered steps
+    const geminiPrompt =
+`You are an expert primary school teacher creating a professional lesson pack to sell on Teachers Pay Teachers and Etsy.
+
+Please create a complete lesson pack with the following details:
+
+📚 Subject: ${subject}
+🎓 Year Group: ${yearGroup}
+📋 Curriculum: ${curriculum}
+⏱ Duration: ${duration}
+📌 Topic: ${topic}${notesLine ? '\n📝 ' + notes : ''}
+
+Include all of these sections:
+${includesList}
+
+Important instructions:
+1. Make every section detailed and immediately usable — no placeholders
+2. Use UK English spelling and curriculum terminology appropriate for ${curriculum}
+3. Write learning objectives using Bloom's Taxonomy verbs (identify, explain, evaluate, etc.)
+4. In worksheets, include a mix of question types: multiple choice, short answer, and open-ended
+5. Differentiate tasks clearly into 3 levels: support (🟢), core (🟡), and challenge (🔴)
+6. The parent guide should be warm, friendly and written for someone with no teaching background
+7. Format with clear headings and plenty of white space so it looks great as a PDF
+
+Start with the title and overview, then go section by section.`;
+
+    // ── CHATGPT PROMPT ────────────────────────────────────────────
+    // ChatGPT works best with a system-role setup followed by a very explicit user request
+    const chatgptPrompt =
+`Act as a professional primary school teacher and educational content creator who specialises in producing high-quality lesson resources for sale on platforms like Teachers Pay Teachers, Etsy, and Twinkl.
+
+Your task is to write a complete, polished lesson pack using the details below. The output should be good enough to sell immediately — detailed, curriculum-aligned, and beautifully structured.
+
+--- LESSON DETAILS ---
+Topic: ${topic}
+Subject: ${subject}
+Year Group: ${yearGroup}
+Curriculum Framework: ${curriculum}
+Lesson Length: ${duration}${notesLine ? '\nTeacher Notes: ' + notes : ''}
+
+--- WHAT TO INCLUDE ---
+${includesList}
+
+--- QUALITY STANDARDS ---
+• Use ${curriculum} curriculum language and expectations throughout
+• Learning objectives must be specific and measurable (use action verbs)
+• Activities should be named and described in full — not just "activity 1"
+• Worksheet questions should progress from recall → understanding → application
+• Parent guide: friendly tone, avoid jargon, max 1 page when printed
+• Use markdown formatting: ## for sections, ### for sub-sections, **bold** for key terms
+• Write as if a supply teacher will use this with zero briefing
+
+Write the full lesson pack now, starting with the title:`;
+
+    // Populate the boxes
+    document.getElementById('claudePrompt').value = claudePrompt;
+    document.getElementById('geminiPrompt').value = geminiPrompt;
+    document.getElementById('chatgptPrompt').value = chatgptPrompt;
+
+    // Meta badges
+    document.getElementById('metaBar').innerHTML = `
+      <span class="badge badge-sage">📚 ${subject}</span>
+      <span class="badge badge-amber">👩‍🎓 ${yearGroup}</span>
+      <span class="badge badge-rust">⏱ ${duration}</span>
+      <span class="badge badge-sage">🌍 ${curriculum}</span>
+    `;
+
+    document.getElementById('output-section').style.display = 'block';
+    document.getElementById('output-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    btn.disabled = false;
+    btn.innerHTML = '✨ Generate Prompts';
+  }
+
+  function copyPrompt(id, btnEl) {
+    const text = document.getElementById(id).value;
+    navigator.clipboard.writeText(text).then(() => {
+      btnEl.textContent = '✅ Copied!';
+      btnEl.classList.add('copied');
+      setTimeout(() => {
+        btnEl.textContent = '📋 Copy';
+        btnEl.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  function resetForm() {
+    document.getElementById('output-section').style.display = 'none';
+    document.getElementById('topic').value = '';
+    document.getElementById('notes').value = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
